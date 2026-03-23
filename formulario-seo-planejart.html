@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico SEO — Planejart Soluções</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --steel: #1a1f2e;
+    --iron: #0d1117;
+    --rust: #c0392b;
+    --ember: #e67e22;
+    --spark: #f39c12;
+    --chrome: #bdc3d0;
+    --fog: #8892a0;
+    --panel: #1e2535;
+    --border: #2d3548;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--iron);
+    color: var(--chrome);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    background: linear-gradient(135deg, var(--steel) 0%, #0a0e19 100%);
+    border-bottom: 3px solid var(--rust);
+    padding: 48px 40px 40px;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    top: 0; right: -80px;
+    width: 500px; height: 100%;
+    background: repeating-linear-gradient(
+      -55deg,
+      transparent,
+      transparent 10px,
+      rgba(192,57,43,0.04) 10px,
+      rgba(192,57,43,0.04) 20px
+    );
+    pointer-events: none;
+  }
+
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--rust);
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 0.95;
+    letter-spacing: -1px;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  h1 span {
+    color: var(--spark);
+  }
+
+  .header-sub {
+    font-size: 15px;
+    color: var(--fog);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    background: var(--steel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+  }
+
+  .progress-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    gap: 2px;
+    padding: 0;
+  }
+
+  .progress-step {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    transition: background 0.4s;
+  }
+
+  .progress-step.done { background: var(--rust); }
+  .progress-step.active { background: var(--spark); }
+
+  /* MAIN */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SECTION */
+  .section {
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .section.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--border);
+    min-width: 70px;
+    margin-top: -8px;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+
+  .section-desc {
+    font-size: 13px;
+    color: var(--fog);
+    line-height: 1.6;
+  }
+
+  /* FIELD */
+  .field {
+    margin-bottom: 28px;
+  }
+
+  label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--chrome);
+    margin-bottom: 10px;
+  }
+
+  label .req { color: var(--rust); margin-left: 3px; }
+
+  label .hint {
+    display: block;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--fog);
+    margin-top: 3px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="url"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: #fff;
+    font-family: 'Barlow', sans-serif;
+    font-size: 15px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--spark);
+    box-shadow: 0 0 0 3px rgba(243,156,18,0.1);
+  }
+
+  textarea { resize: vertical; min-height: 110px; }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f39c12' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  select option { background: var(--panel); }
+
+  /* CHECKBOXES */
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+
+  .check-item:hover { border-color: var(--fog); }
+
+  .check-item input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--spark);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .check-item.checked {
+    border-color: var(--spark);
+    background: rgba(243,156,18,0.06);
+  }
+
+  .check-item span {
+    font-size: 13px;
+    color: var(--chrome);
+    line-height: 1.3;
+  }
+
+  /* RADIO */
+  .radio-group { display: flex; flex-direction: column; gap: 8px; }
+
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+
+  .radio-item:hover { border-color: var(--fog); }
+
+  .radio-item input[type="radio"] {
+    accent-color: var(--spark);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .radio-item.checked {
+    border-color: var(--spark);
+    background: rgba(243,156,18,0.06);
+  }
+
+  .radio-item span { font-size: 14px; color: var(--chrome); }
+
+  /* SCALE */
+  .scale-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 20px;
+  }
+
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--fog);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .scale-btns { display: flex; gap: 6px; }
+
+  .scale-btn {
+    flex: 1;
+    aspect-ratio: 1;
+    background: var(--border);
+    border: 1px solid var(--border);
+    color: var(--fog);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+  }
+
+  .scale-btn:hover { background: var(--steel); color: #fff; }
+  .scale-btn.selected { background: var(--rust); border-color: var(--rust); color: #fff; }
+
+  /* TWO-COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* NAV BUTTONS */
+  .nav-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--fog);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-back:hover { border-color: var(--chrome); color: var(--chrome); }
+
+  .btn-next {
+    background: var(--rust);
+    border: none;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s;
+    flex: 1;
+    max-width: 280px;
+  }
+
+  .btn-next:hover { background: #a93226; transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+
+  .step-info {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--fog);
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+
+  /* ALERT BOX */
+  .info-box {
+    background: rgba(192,57,43,0.07);
+    border-left: 3px solid var(--rust);
+    padding: 14px 18px;
+    border-radius: 0 2px 2px 0;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--chrome);
+    line-height: 1.6;
+  }
+
+  /* SUCCESS */
+  #successMsg {
+    display: none;
+    text-align: center;
+    padding: 80px 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .success-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: rgba(192,57,43,0.15);
+    border: 2px solid var(--rust);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    font-size: 32px;
+  }
+
+  #successMsg h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 40px;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+
+  #successMsg p { color: var(--fog); font-size: 15px; max-width: 440px; margin: 0 auto; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    header { padding: 32px 20px 28px; }
+    main { padding: 32px 20px 60px; }
+    .progress-wrap { padding: 0 20px; }
+  }
+
+  /* FIELD REQUIRED ERROR */
+  input.error, textarea.error, select.error {
+    border-color: var(--rust) !important;
+  }
+  .error-msg {
+    font-size: 12px;
+    color: var(--rust);
+    margin-top: 5px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="tag">🔧 Diagnóstico SEO</div>
+    <h1>QUESTIONÁRIO<br><span>PLANEJART</span></h1>
+    <p class="header-sub">Preencha com atenção — essas informações são a base para posicionar seu site no Google e atrair os clientes certos para o seu negócio.</p>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner" id="progressBar">
+    <!-- steps injected by JS -->
+  </div>
+</div>
+
+<main>
+  <!-- ===== SEÇÃO 1 — IDENTIFICAÇÃO ===== -->
+  <div class="section visible" id="sec1">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div>
+        <div class="section-title">Identificação do Negócio</div>
+        <div class="section-desc">Informações básicas sobre a empresa e o responsável pelo contato.</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Nome completo <span class="req">*</span></label>
+        <input type="text" id="nome" placeholder="Seu nome">
+      </div>
+      <div class="field">
+        <label>Cargo / Função</label>
+        <input type="text" id="cargo" placeholder="Ex: sócio, gerente, proprietário">
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>WhatsApp / Telefone <span class="req">*</span></label>
+        <input type="tel" id="telefone" placeholder="(31) 9 0000-0000">
+      </div>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="email" placeholder="contato@planejartsolucoes.com.br">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Cidade e estado onde a empresa está localizada <span class="req">*</span>
+        <span class="hint">Isso influencia diretamente nas buscas locais do Google.</span>
+      </label>
+      <input type="text" id="cidade" placeholder="Ex: Belo Horizonte - MG">
+    </div>
+
+    <div class="field">
+      <label>A empresa atende clientes em quais regiões?
+        <span class="hint">Marque todas que se aplicam.</span>
+      </label>
+      <div class="check-grid" id="regioes">
+        <label class="check-item"><input type="checkbox" value="cidade"><span>Só na minha cidade</span></label>
+        <label class="check-item"><input type="checkbox" value="regiao"><span>Região metropolitana</span></label>
+        <label class="check-item"><input type="checkbox" value="estado"><span>Todo o estado</span></label>
+        <label class="check-item"><input type="checkbox" value="nacional"><span>Brasil todo</span></label>
+        <label class="check-item"><input type="checkbox" value="remoto"><span>Projetos remotos / online</span></label>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn-next" onclick="goTo(2)">Próximo →</button>
+      <span class="step-info">Etapa 1 de 5</span>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 2 — CLIENTES E MERCADO ===== -->
+  <div class="section" id="sec2">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div>
+        <div class="section-title">Clientes e Público-Alvo</div>
+        <div class="section-desc">Entender quem compra de você é essencial para saber quais palavras-chave usar no Google.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Quem é o seu cliente típico? <span class="req">*</span>
+        <span class="hint">Marque todos os perfis que costumam contratar seus serviços.</span>
+      </label>
+      <div class="check-grid" id="tipoCliente">
+        <label class="check-item"><input type="checkbox" value="construtoras"><span>Construtoras / empreiteiras</span></label>
+        <label class="check-item"><input type="checkbox" value="industrias"><span>Indústrias / fábricas</span></label>
+        <label class="check-item"><input type="checkbox" value="comercio"><span>Comércio (lojas, supermercados)</span></label>
+        <label class="check-item"><input type="checkbox" value="agro"><span>Agronegócio / rural</span></label>
+        <label class="check-item"><input type="checkbox" value="solar"><span>Empresas de energia solar</span></label>
+        <label class="check-item"><input type="checkbox" value="alimentos"><span>Indústria alimentícia</span></label>
+        <label class="check-item"><input type="checkbox" value="logistica"><span>Transportadoras / logística</span></label>
+        <label class="check-item"><input type="checkbox" value="pf"><span>Pessoa física / residencial</span></label>
+        <label class="check-item"><input type="checkbox" value="outros-cli"><span>Outros</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Se marcou "Outros" acima, descreva quem são esses clientes:</label>
+      <textarea id="outrosClientes" placeholder="Ex: condomínios industriais, empresas de eventos..."></textarea>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <label>Quem toma a decisão de contratar? <span class="req">*</span></label>
+      <div class="radio-group" id="decisor">
+        <label class="radio-item"><input type="radio" name="decisor" value="dono"><span>O próprio dono / proprietário da empresa</span></label>
+        <label class="radio-item"><input type="radio" name="decisor" value="engenheiro"><span>Engenheiro / arquiteto / técnico</span></label>
+        <label class="radio-item"><input type="radio" name="decisor" value="compras"><span>Setor de compras / suprimentos</span></label>
+        <label class="radio-item"><input type="radio" name="decisor" value="obra"><span>Mestre de obras / gerente de obra</span></label>
+        <label class="radio-item"><input type="radio" name="decisor" value="varios"><span>Geralmente mais de uma pessoa decide</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>O que o cliente geralmente busca antes de te contratar?
+        <span class="hint">O que você acha que eles digitam no Google?</span>
+      </label>
+      <textarea id="buscaCliente" placeholder="Ex: galpão metálico, serralheria industrial, estrutura metálica para solar..."></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn-back" onclick="goTo(1)">← Voltar</button>
+      <button class="btn-next" onclick="goTo(3)">Próximo →</button>
+      <span class="step-info">Etapa 2 de 5</span>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 3 — SERVIÇOS E DIFERENCIAL ===== -->
+  <div class="section" id="sec3">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div>
+        <div class="section-title">Serviços e Diferenciais</div>
+        <div class="section-desc">Cada serviço pode virar uma página no Google. Preciso entender o que vocês fazem com profundidade.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Quais são os seus principais serviços / produtos? <span class="req">*</span>
+        <span class="hint">Marque todos que vocês oferecem.</span>
+      </label>
+      <div class="check-grid" id="servicos">
+        <label class="check-item"><input type="checkbox" value="galpao"><span>Galpões metálicos</span></label>
+        <label class="check-item"><input type="checkbox" value="serralheria"><span>Serralheria geral</span></label>
+        <label class="check-item"><input type="checkbox" value="portoes"><span>Portões e grades</span></label>
+        <label class="check-item"><input type="checkbox" value="escadas"><span>Escadas metálicas</span></label>
+        <label class="check-item"><input type="checkbox" value="mezanino"><span>Mezaninos</span></label>
+        <label class="check-item"><input type="checkbox" value="heliporto"><span>Helipontos</span></label>
+        <label class="check-item"><input type="checkbox" value="solar"><span>Estruturas para energia solar</span></label>
+        <label class="check-item"><input type="checkbox" value="inox"><span>Inox para setor alimentício</span></label>
+        <label class="check-item"><input type="checkbox" value="pecas-auto"><span>Peças para caminhões / veículos</span></label>
+        <label class="check-item"><input type="checkbox" value="plataforma"><span>Plataforma 3D / elevador</span></label>
+        <label class="check-item"><input type="checkbox" value="marquise"><span>Marquises / coberturas</span></label>
+        <label class="check-item"><input type="checkbox" value="cobertura"><span>Coberturas metálicas</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tem algum serviço que vocês fazem que poucos concorrentes oferecem?</label>
+      <textarea id="diferencialServico" placeholder="Ex: fabricamos peças que não existem no mercado, atendemos obras em locais de difícil acesso..."></textarea>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <label>O que faz a Planejart ser melhor ou diferente da concorrência? <span class="req">*</span>
+        <span class="hint">Seja honesto e específico — isso vai para o conteúdo do site.</span>
+      </label>
+      <div class="check-grid" id="diferenciais">
+        <label class="check-item"><input type="checkbox" value="prazo"><span>Cumprimento de prazo</span></label>
+        <label class="check-item"><input type="checkbox" value="preco"><span>Preço competitivo</span></label>
+        <label class="check-item"><input type="checkbox" value="qualidade"><span>Qualidade superior</span></label>
+        <label class="check-item"><input type="checkbox" value="atendimento"><span>Atendimento personalizado</span></label>
+        <label class="check-item"><input type="checkbox" value="medida"><span>Soluções totalmente sob medida</span></label>
+        <label class="check-item"><input type="checkbox" value="experiencia"><span>Experiência / anos no mercado</span></label>
+        <label class="check-item"><input type="checkbox" value="equipe"><span>Equipe técnica especializada</span></label>
+        <label class="check-item"><input type="checkbox" value="garantia"><span>Garantia de serviço</span></label>
+        <label class="check-item"><input type="checkbox" value="posVenda"><span>Pós-venda / suporte</span></label>
+        <label class="check-item"><input type="checkbox" value="portfolio"><span>Portfólio consolidado</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Qual serviço ou produto gera mais faturamento para a empresa?</label>
+      <input type="text" id="mainService" placeholder="Ex: galpões metálicos industriais">
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn-back" onclick="goTo(2)">← Voltar</button>
+      <button class="btn-next" onclick="goTo(4)">Próximo →</button>
+      <span class="step-info">Etapa 3 de 5</span>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 4 — CONCORRÊNCIA E POSICIONAMENTO ===== -->
+  <div class="section" id="sec4">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div>
+        <div class="section-title">Concorrência e Posicionamento</div>
+        <div class="section-desc">Analisar quem já aparece no Google nos ajuda a encontrar oportunidades para a Planejart.</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      💡 <strong>Por que isso importa?</strong> Analisar os concorrentes que aparecem no Google nos permite identificar lacunas — palavras-chave que eles não exploram, e que podem ser uma entrada fácil para vocês.
+    </div>
+
+    <div class="field">
+      <label>Você conhece concorrentes que aparecem bem no Google?
+        <span class="hint">Coloque o nome ou site deles, um por linha.</span>
+      </label>
+      <textarea id="concorrentes" placeholder="Ex: Metalúrgica Silva — metalurgicasilva.com.br&#10;Estruturas ABC — estruturasabc.com.br"></textarea>
+    </div>
+
+    <div class="field">
+      <label>Quando você pesquisa no Google pelo seu próprio serviço, o que aparece?</label>
+      <div class="radio-group" id="ranking">
+        <label class="radio-item"><input type="radio" name="ranking" value="nada"><span>Meu site não aparece em nenhuma página</span></label>
+        <label class="radio-item"><input type="radio" name="ranking" value="paginas-fundas"><span>Aparece, mas só em páginas muito fundas (3+)</span></label>
+        <label class="radio-item"><input type="radio" name="ranking" value="p2"><span>Aparece na 2ª ou 3ª página</span></label>
+        <label class="radio-item"><input type="radio" name="ranking" value="p1-baixo"><span>Aparece na 1ª página, mas no final</span></label>
+        <label class="radio-item"><input type="radio" name="ranking" value="nao-sei"><span>Não sei / nunca verifiquei com atenção</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Que palavras você pesquisa no Google para tentar encontrar o seu site?
+        <span class="hint">Anote exatamente como você digita.</span>
+      </label>
+      <textarea id="palavrasPesquisa" placeholder="Ex: &quot;serralheria industrial Belo Horizonte&quot;, &quot;galpão metálico MG&quot;..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>A empresa tem perfil no Google Maps (Google Meu Negócio)?</label>
+      <div class="radio-group" id="googlemaps">
+        <label class="radio-item"><input type="radio" name="googlemaps" value="sim-ativo"><span>Sim, está ativo e atualizado</span></label>
+        <label class="radio-item"><input type="radio" name="googlemaps" value="sim-desatualizado"><span>Sim, mas está desatualizado / incompleto</span></label>
+        <label class="radio-item"><input type="radio" name="googlemaps" value="nao"><span>Não, ainda não criamos</span></label>
+        <label class="radio-item"><input type="radio" name="googlemaps" value="nao-sei"><span>Não sei se existe</span></label>
+      </div>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn-back" onclick="goTo(3)">← Voltar</button>
+      <button class="btn-next" onclick="goTo(5)">Próximo →</button>
+      <span class="step-info">Etapa 4 de 5</span>
+    </div>
+  </div>
+
+  <!-- ===== SEÇÃO 5 — OBJETIVOS E EXPECTATIVAS ===== -->
+  <div class="section" id="sec5">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div>
+        <div class="section-title">Objetivos e Expectativas</div>
+        <div class="section-desc">Entender onde você quer chegar define a estratégia de SEO que vamos montar.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Qual é o principal objetivo com a otimização do site? <span class="req">*</span></label>
+      <div class="radio-group" id="objetivo">
+        <label class="radio-item"><input type="radio" name="objetivo" value="leads"><span>Receber mais pedidos de orçamento pelo site</span></label>
+        <label class="radio-item"><input type="radio" name="objetivo" value="visibilidade"><span>Aparecer no Google quando pesquisarem meus serviços</span></label>
+        <label class="radio-item"><input type="radio" name="objetivo" value="credibilidade"><span>Ter um site mais profissional para passar confiança</span></label>
+        <label class="radio-item"><input type="radio" name="objetivo" value="novos-mercados"><span>Alcançar novos segmentos / tipos de cliente</span></label>
+        <label class="radio-item"><input type="radio" name="objetivo" value="tudo"><span>Tudo acima — preciso de uma presença digital completa</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Em quanto tempo você espera ver resultados?</label>
+      <div class="radio-group" id="prazo">
+        <label class="radio-item"><input type="radio" name="prazo" value="1-2m"><span>1 a 2 meses</span></label>
+        <label class="radio-item"><input type="radio" name="prazo" value="3-4m"><span>3 a 4 meses</span></label>
+        <label class="radio-item"><input type="radio" name="prazo" value="6m"><span>6 meses ou mais — sei que SEO leva tempo</span></label>
+        <label class="radio-item"><input type="radio" name="prazo" value="urgente"><span>Preciso de resultados urgentes (prefiro tráfego pago)</span></label>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field">
+      <label>Qual é o seu nível de urgência para resolver isso? <span class="req">*</span></label>
+      <div class="scale-wrap">
+        <div class="scale-labels"><span>Sem pressa</span><span>Urgente</span></div>
+        <div class="scale-btns" id="urgencia">
+          <button class="scale-btn" onclick="selectScale('urgencia', 1)">1</button>
+          <button class="scale-btn" onclick="selectScale('urgencia', 2)">2</button>
+          <button class="scale-btn" onclick="selectScale('urgencia', 3)">3</button>
+          <button class="scale-btn" onclick="selectScale('urgencia', 4)">4</button>
+          <button class="scale-btn" onclick="selectScale('urgencia', 5)">5</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tem alguma dúvida, observação ou informação extra que queira compartilhar?</label>
+      <textarea id="observacoes" placeholder="Fique à vontade para contar qualquer detalhe relevante sobre o negócio, clientes, histórico..."></textarea>
+    </div>
+
+    <div class="nav-btns">
+      <button class="btn-back" onclick="goTo(4)">← Voltar</button>
+      <button class="btn-next" style="background:#27ae60;" onclick="submitForm()">✔ Enviar Respostas</button>
+      <span class="step-info">Etapa 5 de 5</span>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="successMsg">
+    <div class="success-icon">✔</div>
+    <h2>FORMULÁRIO ENVIADO!</h2>
+    <p>Obrigado por preencher com atenção. Com essas informações, já é possível iniciar o diagnóstico SEO da Planejart e montar uma estratégia personalizada para o seu negócio.</p>
+  </div>
+</main>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 5;
+  const scaleValues = {};
+
+  // Build progress bar
+  const bar = document.getElementById('progressBar');
+  for (let i = 1; i <= totalSteps; i++) {
+    const d = document.createElement('div');
+    d.className = 'progress-step' + (i === 1 ? ' active' : '');
+    d.id = 'ps' + i;
+    bar.appendChild(d);
+  }
+
+  // Checkbox / radio interactivity
+  document.querySelectorAll('.check-grid, .radio-group').forEach(group => {
+    group.addEventListener('change', () => {
+      group.querySelectorAll('.check-item, .radio-item').forEach(item => {
+        const inp = item.querySelector('input');
+        item.classList.toggle('checked', inp.checked);
+      });
+    });
+  });
+
+  function selectScale(id, val) {
+    scaleValues[id] = val;
+    const btns = document.querySelectorAll(`#${id} .scale-btn`);
+    btns.forEach((b, i) => b.classList.toggle('selected', i < val));
+  }
+
+  function goTo(step) {
+    document.getElementById('sec' + currentStep).classList.remove('visible');
+    document.getElementById('ps' + currentStep).classList.remove('active');
+    document.getElementById('ps' + currentStep).classList.add('done');
+
+    currentStep = step;
+    document.getElementById('sec' + currentStep).classList.add('visible');
+
+    for (let i = 1; i <= totalSteps; i++) {
+      const el = document.getElementById('ps' + i);
+      el.classList.remove('active', 'done');
+      if (i < step) el.classList.add('done');
+      if (i === step) el.classList.add('active');
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function submitForm() {
+    const btnEnviar = document.querySelector('#sec5 .btn-next');
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = 'Enviando...';
+
+    const data = {
+      nome: document.getElementById('nome').value,
+      telefone: document.getElementById('telefone').value,
+      email: document.getElementById('email').value,
+      cargo: document.getElementById('cargo').value,
+      cidade: document.getElementById('cidade').value,
+      regioes: [...document.querySelectorAll('#regioes input:checked')].map(x => x.value).join(', '),
+      tipoCliente: [...document.querySelectorAll('#tipoCliente input:checked')].map(x => x.value).join(', '),
+      outrosClientes: document.getElementById('outrosClientes').value,
+      decisor: document.querySelector('input[name="decisor"]:checked')?.value,
+      buscaCliente: document.getElementById('buscaCliente').value,
+      servicos: [...document.querySelectorAll('#servicos input:checked')].map(x => x.value).join(', '),
+      diferencialServico: document.getElementById('diferencialServico').value,
+      diferenciais: [...document.querySelectorAll('#diferenciais input:checked')].map(x => x.value).join(', '),
+      mainService: document.getElementById('mainService').value,
+      concorrentes: document.getElementById('concorrentes').value,
+      ranking: document.querySelector('input[name="ranking"]:checked')?.value,
+      palavrasPesquisa: document.getElementById('palavrasPesquisa').value,
+      googlemaps: document.querySelector('input[name="googlemaps"]:checked')?.value,
+      objetivo: document.querySelector('input[name="objetivo"]:checked')?.value,
+      prazo: document.querySelector('input[name="prazo"]:checked')?.value,
+      urgencia: scaleValues['urgencia'] || '',
+      observacoes: document.getElementById('observacoes').value,
+    };
+
+    try {
+      const response = await fetch('https://formspree.io/f/xlgpyqaa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (response.ok) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+        document.getElementById('progressBar').querySelectorAll('.progress-step').forEach(p => {
+          p.classList.remove('active');
+          p.classList.add('done');
+        });
+        document.getElementById('successMsg').style.display = 'block';
+      } else {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = '✔ Enviar Respostas';
+        alert('Erro ao enviar. Verifique sua conexão e tente novamente.');
+      }
+    } catch (err) {
+      btnEnviar.disabled = false;
+      btnEnviar.textContent = '✔ Enviar Respostas';
+      alert('Erro ao enviar. Verifique sua conexão e tente novamente.');
+    }
+  }
+</script>
+</body>
+</html>
